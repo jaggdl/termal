@@ -48,7 +48,12 @@ class LlmConfig
     end
 
     def models_for_select
-      configurable_models.group_by(&:provider).sort_by(&:first).map do |provider, models|
+      # A model id can be listed under several providers in the registry (e.g.
+      # "google/gemini-3.8-flash" under both openrouter and perplexity). If it
+      # appears twice, `grouped_options_for_select` marks both options selected
+      # and the browser cannot restore the saved value. Keep the first provider,
+      # matching `provider_for`.
+      configurable_models.uniq(&:id).group_by(&:provider).sort_by(&:first).map do |provider, models|
         [ provider_label(provider),
           models.map { |model| [ model.id, model.id, { data: { provider: provider, recommended: recommended?(model.id) } } ] },
           { data: { provider: provider } } ]
