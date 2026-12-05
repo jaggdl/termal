@@ -2,7 +2,7 @@ require "image_processing/vips"
 
 # Improved harness: system-role instructions with explicit portion/scale
 # anchoring, a per-ingredient schema, bounded-PNG image prep, and macro totals
-# summed from the ingredients. Wins the Nutrition5k eval over V1.
+# summed from the ingredients. Wins the Nutrition5k eval.
 class MealExtraction::V2 < MealExtraction::Base
   INSTRUCTIONS = <<~PROMPT.squish
     You are a nutrition estimation assistant. Identify every distinct visible food

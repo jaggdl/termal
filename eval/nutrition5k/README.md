@@ -35,7 +35,6 @@ bin/rails nutrition:eval
 
 # Explicit harness / subset / model
 bin/rails 'nutrition:eval[v2,30]'      # 30-dish calibration
-HARNESS=v1 LIMIT=30 bin/rails nutrition:eval
 MODEL=openai/gpt-4o bin/rails 'nutrition:eval[v2,30]'
 
 # Append a ledger line (milestone runs)

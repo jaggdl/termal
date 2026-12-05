@@ -3,12 +3,10 @@ module MealExtraction
   class InvalidResult < StandardError; end
 
   HARNESSES = {
-    "v1" => "MealExtraction::V1",
     "v2" => "MealExtraction::V2"
   }.freeze
 
-  # The shipping harness. Flip this (e.g. back to V1) to honor the eval's
-  # acceptance fallback without touching callers.
+  # The shipping meal-extraction harness.
   def self.current
     V2
   end

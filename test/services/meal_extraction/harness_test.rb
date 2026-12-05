@@ -1,14 +1,6 @@
 require "test_helper"
 
 class MealExtraction::HarnessTest < ActiveSupport::TestCase
-  test "v1 is an identity baseline using the user instruction role" do
-    parsed = { "calories" => 1, "fats" => 2, "proteins" => 3, "carbs" => 4 }
-
-    assert_equal :user, MealExtraction::V1.instruction_role
-    assert_equal parsed, MealExtraction::V1.normalize(parsed)
-    assert_equal Schema::MealV1, MealExtraction::V1.schema
-  end
-
   test "v2 sums per-ingredient macros into totals" do
     parsed = {
       "meal_name" => "Plate",
@@ -35,7 +27,7 @@ class MealExtraction::HarnessTest < ActiveSupport::TestCase
   end
 
   test "resolve and current" do
-    assert_equal MealExtraction::V1, MealExtraction.resolve("v1")
+    assert_equal MealExtraction::V2, MealExtraction.resolve("v2")
     assert_equal MealExtraction::V2, MealExtraction.resolve("V2")
     assert_raises(ArgumentError) { MealExtraction.resolve("nope") }
     assert_equal MealExtraction::V2, MealExtraction.current

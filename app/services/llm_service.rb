@@ -45,7 +45,9 @@ class LlmService
     user_message = prompt.presence || "Analyze this meal:"
     response = chat.ask(user_message, with: harness.prepare_image_sources(image_sources))
 
-    @last_cost = response.cost&.total
+    # chat.cost totals every tool round; response.cost covers only the final
+    # message. Prefer the chat total so tool-using harnesses report full spend.
+    @last_cost = chat.cost&.total || response.cost&.total
     @last_tokens = response.tokens
     @last_model_id = response.model_id
 
