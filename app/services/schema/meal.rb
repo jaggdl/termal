@@ -1,4 +1,4 @@
-class Schema::Meal < RubyLLM::Schema
+class Schema::Meal < Schematist::Schema
   string :meal_name, description: "The name or title of the meal"
   string :description, description: "A very concise description of the meal (max 15 words) mentioning only essential information about primary ingredients"
   integer :calories, description: "Total calories in the meal"

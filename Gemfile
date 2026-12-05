@@ -77,5 +77,5 @@ gem "web-push"
 
 gem "redcarpet"
 
-gem "ruby_llm"
-gem "ruby_llm-schema"
+gem "ruby_llm", "~> 2.2.0"
+gem "schematist"

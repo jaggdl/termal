@@ -18,7 +18,7 @@ class LlmService
   def embedding(input)
     response = RubyLLM.embed(input)
 
-    response.vectors
+    response.vector
   end
 
   def analyze_meal(meal)
@@ -29,9 +29,9 @@ class LlmService
 
     user_message = meal.prompt || "Analyze this meal:"
 
-    response = chat.ask(user_message, with: { image: meal.image_paths })
+    response = chat.ask(user_message, with: meal.image_paths)
 
-    response.content
+    response.parsed
   end
 
   private
