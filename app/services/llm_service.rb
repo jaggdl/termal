@@ -22,22 +22,29 @@ class LlmService
     response.vector
   end
 
-  def analyze_meal(meal)
-    instruction_text = "Analyze this meal image and provide brief information including nutritional content, meal name, and a very concise description of the meal (max 15 words). Only include the most essential information about the primary ingredients."
+  attr_reader :last_cost, :last_tokens, :last_model_id
 
-    chat.with_schema(Schema::Meal)
-    chat.add_message role: :user, content: instruction_text
+  def extract_meal(image_sources:, prompt: nil, harness: MealExtraction.current)
+    chat = RubyLLM.chat(model: @model)
+    chat.with_schema(harness.schema)
 
-    user_message = meal.prompt || "Analyze this meal:"
+    if harness.instruction_role == :system
+      chat.with_instructions(harness.instructions)
+    else
+      chat.add_message role: :user, content: harness.instructions
+    end
 
-    response = chat.ask(user_message, with: meal.image_paths)
+    user_message = prompt.presence || "Analyze this meal:"
+    response = chat.ask(user_message, with: harness.prepare_image_sources(image_sources))
 
-    response.parsed
+    @last_cost = response.cost&.total
+    @last_tokens = response.tokens
+    @last_model_id = response.model_id
+
+    harness.normalize(response.parsed)
   end
 
-  private
-
-  def chat
-    @chat ||= RubyLLM.chat(model: @model)
+  def analyze_meal(meal)
+    extract_meal(image_sources: meal.image_paths, prompt: meal.prompt)
   end
 end
