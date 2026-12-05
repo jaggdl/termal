@@ -14,9 +14,10 @@ module MealExtraction
   end
 
   def self.resolve(name)
-    class_name = HARNESSES[name.to_s.downcase]
-    raise ArgumentError, "Unknown harness: #{name.inspect}" unless class_name
-
+    key = name.to_s.downcase
+    class_name = HARNESSES[key] || "MealExtraction::#{key.upcase}"
     class_name.constantize
+  rescue NameError
+    raise ArgumentError, "Unknown harness: #{name.inspect}"
   end
 end

@@ -1,12 +1,13 @@
 require "fileutils"
 
 namespace :nutrition do
-  desc "Run the Nutrition5k meal-extraction eval (HARNESS, LIMIT, MODEL, SEED, LEDGER)"
+  desc "Run the Nutrition5k meal-extraction eval (HARNESS, LIMIT, MODEL, SEED, WORKERS, LEDGER)"
   task :eval, [ :harness, :limit, :model ] => :environment do |_task, args|
     harness_name = ENV["HARNESS"].presence || args[:harness].presence || "v2"
     limit = ENV["LIMIT"].presence || args[:limit].presence
     limit = limit ? limit.to_i : nil
     model = ENV["MODEL"].presence || args[:model].presence || NutritionEval::DEFAULT_MODEL
+    workers = ENV["WORKERS"].presence&.to_i
 
     provider = LlmConfig.provider_for(model)
     unless provider && LlmConfig.provider_api_key(provider).present?
@@ -14,9 +15,9 @@ namespace :nutrition do
     end
 
     harness = MealExtraction.resolve(harness_name)
-    puts "Nutrition5k eval: harness=#{harness_name} model=#{model} limit=#{limit || 'all'}"
+    puts "Nutrition5k eval: harness=#{harness_name} model=#{model} limit=#{limit || 'all'} workers=#{workers || NutritionEval::Runner::DEFAULT_WORKERS}"
 
-    report = NutritionEval::Runner.new(harness:, model:, limit:).run
+    report = NutritionEval::Runner.new(harness:, model:, limit:, workers:).run
     puts report.to_markdown
 
     directory = Rails.root.join("tmp/nutrition_eval")

@@ -1,13 +1,30 @@
 require "image_processing/vips"
 
+# Improved harness: system-role instructions with explicit portion/scale
+# anchoring, a per-ingredient schema, bounded-PNG image prep, and macro totals
+# summed from the ingredients. Wins the Nutrition5k eval over V1.
 class MealExtraction::V2 < MealExtraction::Base
   INSTRUCTIONS = <<~PROMPT.squish
     You are a nutrition estimation assistant. Identify every distinct visible food
-    component in the meal photo and list one entry per ingredient. For each ingredient,
-    estimate the portion mass in grams using the plate, bowl, utensils, and other objects
-    for scale, then apply conservative USDA-style nutrition values. Do not invent
-    ingredients that are not visible, and do not overestimate portion sizes. Also give the
-    meal a short name and a description of at most 15 words.
+    component in the meal photo and list one entry per ingredient.
+
+    Overhead photos have no built-in scale reference, so anchor portions deliberately
+    before estimating any nutrient values:
+    - First reason about total visible food mass, then split it across the ingredients.
+    - Use physical references: a standard dinner plate is ~25 cm across, a side/salad
+      plate ~20 cm, a bowl ~15 cm, and a fork or spoon is ~18-20 cm long. Compare each
+      pile's diameter and height to these to bound its volume.
+    - Apply conservative standard portion anchors: a palm-sized serving of cooked
+      meat/fish is ~85-115 g, a cupped-hand serving of grains/starches is ~120-150 g,
+      a closed-fist serving of vegetables is ~75-100 g, a thumb-sized amount of
+      fats/oils/spreads is ~10-15 g, and a scant cup of a cooked side is ~150-180 g.
+    - When a food is piled high or spread thin, adjust mass by the observed height or
+      thinness rather than assuming a full standard serving.
+
+    Estimate each portion in grams using these anchors, then apply conservative
+    USDA-style nutrition values. Do not invent ingredients that are not visible, and do
+    not overestimate portion sizes. Also give the meal a short name and a description of
+    at most 15 words.
   PROMPT
 
   def self.instructions = INSTRUCTIONS

@@ -14,6 +14,11 @@ class MealExtraction::Base
     sources
   end
 
+  # Hook for harness-specific chat options (thinking effort, temperature, tools).
+  def self.configure_chat(chat)
+    chat
+  end
+
   def self.normalize(_parsed)
     raise NotImplementedError
   end

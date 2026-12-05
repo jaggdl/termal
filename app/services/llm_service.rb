@@ -1,4 +1,8 @@
 class LlmService
+  # Serializes global RubyLLM configuration so concurrent extraction workers
+  # (see NutritionEval::Runner) do not race on the shared config object.
+  CONFIG_MUTEX = Mutex.new
+
   def initialize(model: nil)
     @model = model || LlmConfig.meal_analysis_model
 
@@ -8,10 +12,12 @@ class LlmService
       raise StandardError, "#{provider || 'Provider'} API key is not set. Please set it in the global settings."
     end
 
-    RubyLLM.configure do |config|
-      config.max_retries = 0
-      LlmConfig.api_key_providers.each do |provider|
-        config.send("#{provider}_api_key=", LlmConfig.provider_api_key(provider))
+    CONFIG_MUTEX.synchronize do
+      RubyLLM.configure do |config|
+        config.max_retries = 0
+        LlmConfig.api_key_providers.each do |provider|
+          config.send("#{provider}_api_key=", LlmConfig.provider_api_key(provider))
+        end
       end
     end
   end
@@ -33,6 +39,8 @@ class LlmService
     else
       chat.add_message role: :user, content: harness.instructions
     end
+
+    harness.configure_chat(chat)
 
     user_message = prompt.presence || "Analyze this meal:"
     response = chat.ask(user_message, with: harness.prepare_image_sources(image_sources))
