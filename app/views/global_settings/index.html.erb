@@ -27,7 +27,13 @@
 
         <div class="flex items-center justify-between">
           <%= form.label :meal_analysis_model, "Model", class: "font-medium text-gray-700 dark:text-gray-300" %>
-          <div class="w-2/3">
+          <div class="w-2/3 space-y-2">
+            <label class="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400 cursor-pointer">
+              <%= check_box_tag "show_all_models", "1", false,
+                        data: { llm_settings_target: "showAllToggle", action: "change->llm-settings#toggleShowAll" },
+                        class: "rounded border-gray-300 dark:border-gray-700 text-sky-600 focus:ring-sky-300 dark:focus:ring-sky-700" %>
+              Show all models
+            </label>
             <%= form.select "global_settings[meal_analysis_model]",
                         grouped_options_for_select(LlmConfig.models_for_select, selected_model),
                         { include_blank: "Select a model" },

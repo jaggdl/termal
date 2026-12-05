@@ -1,5 +1,13 @@
 class LlmConfig
-  DEFAULT_MODEL = "o4-mini"
+  DEFAULT_MODEL = "google/gemini-3.8-flash"
+
+  # Curated models shown by default in the global settings picker. Every other
+  # vision model stays hidden behind the "show all models" toggle.
+  RECOMMENDED_MODELS = %w[
+    google/gemini-3.8-flash
+    deepseek/deepseek-v4.1-flash-1017
+    openai/gpt-5.4-mini
+  ].freeze
 
   PROVIDER_LABELS = {
     "openai" => "OpenAI",
@@ -35,10 +43,14 @@ class LlmConfig
       configurable_models.map(&:id)
     end
 
+    def recommended?(model_id)
+      RECOMMENDED_MODELS.include?(model_id)
+    end
+
     def models_for_select
       configurable_models.group_by(&:provider).sort_by(&:first).map do |provider, models|
         [ provider_label(provider),
-          models.map { |model| [ model.id, model.id, { data: { provider: provider } } ] },
+          models.map { |model| [ model.id, model.id, { data: { provider: provider, recommended: recommended?(model.id) } } ] },
           { data: { provider: provider } } ]
       end
     end

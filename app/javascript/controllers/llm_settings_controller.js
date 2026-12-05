@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["providerSelect", "modelSelect", "apiKeyField"]
+  static targets = ["providerSelect", "modelSelect", "apiKeyField", "showAllToggle"]
 
   connect() {
     this.filterModels()
@@ -14,27 +14,49 @@ export default class extends Controller {
   }
 
   modelChanged() {
+    this.filterModels()
     this.toggleApiKeyFields()
   }
 
+  toggleShowAll() {
+    this.filterModels()
+  }
+
+  // Show the selected provider's models. Unless "show all models" is checked,
+  // non-recommended models are hidden — but never hide every model for a
+  // provider (otherwise the select would render blank), and always keep the
+  // current selection visible.
   filterModels() {
     const provider = this.providerSelectTarget.value
+    const showAll = this.hasShowAllToggleTarget && this.showAllToggleTarget.checked
 
     this.modelSelectTarget.querySelectorAll("optgroup").forEach((group) => {
-      group.hidden = group.dataset.provider !== provider
+      const isSelectedProvider = group.dataset.provider === provider
+      group.hidden = !isSelectedProvider
+      if (!isSelectedProvider) return
+
+      const options = Array.from(group.querySelectorAll("option"))
+      const hasRecommended = options.some((option) => option.dataset.recommended === "true")
+
+      options.forEach((option) => {
+        const recommended = option.dataset.recommended === "true"
+        option.hidden = !showAll && hasRecommended && !recommended && !option.selected
+      })
     })
 
-    const selected = this.modelSelectTarget.selectedOptions[0]
-    const belongsToProvider = selected?.dataset.provider === provider
-    if (belongsToProvider) return
+    this.selectFirstVisibleModel(provider)
+  }
 
-    const first = this.modelSelectTarget.querySelector(`optgroup[data-provider="${provider}"] option`)
+  selectFirstVisibleModel(provider) {
+    const selected = this.modelSelectTarget.selectedOptions[0]
+    if (selected && !selected.hidden && selected.dataset.provider === provider) return
+
+    const first = this.modelSelectTarget.querySelector(`optgroup[data-provider="${provider}"] option:not([hidden])`)
     if (first) first.selected = true
   }
 
   toggleApiKeyFields() {
-    const modelOption = this.modelSelectTarget.selectedOptions[0]
-    const provider = modelOption?.dataset.provider || this.providerSelectTarget.value
+    const provider = this.providerSelectTarget.value
 
     this.apiKeyFieldTargets.forEach((field) => {
       field.style.display = field.dataset.provider === provider ? "" : "none"
