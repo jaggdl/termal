@@ -12,6 +12,7 @@ module NutritionEval
     end
 
     def run
+      configure_timeouts
       started_at = Time.now
       cases = @dataset.each_case.to_a # downloads/validates image paths before fan-out
       rows = process(cases)
@@ -19,6 +20,14 @@ module NutritionEval
     end
 
     private
+
+    # Bound each request so one hung call cannot stall a whole run (RubyLLM's
+    # default is 300s; failures are recorded and excluded from the metrics).
+    def configure_timeouts
+      RubyLLM.configure do |config|
+        config.request_timeout = Integer(ENV.fetch("REQUEST_TIMEOUT", 120))
+      end
+    end
 
     def process(cases)
       return cases.map { |test_case| run_case(test_case) } if @workers <= 1 || cases.size <= 1
