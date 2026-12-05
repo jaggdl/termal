@@ -14,6 +14,8 @@ class User < ApplicationRecord
 
   normalizes :email_address, with: ->(e) { e.strip.downcase }
 
+  scope :admins, -> { where(role: :admin) }
+
   # Override destroy to handle foreign key constraints properly
   def destroy
     ActiveRecord::Base.transaction do
@@ -26,7 +28,7 @@ class User < ApplicationRecord
   end
 
   def is_admin?
-    self.id == User.order(:id).first&.id
+    role == "admin"
   end
 
   # Send a push notification to all of this user's devices

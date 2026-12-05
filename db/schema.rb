@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_05_01_000000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_05_191546) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.bigint "blob_id", null: false
     t.datetime "created_at", null: false
@@ -47,29 +47,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_01_000000) do
     t.datetime "updated_at", null: false
     t.integer "user_id", null: false
     t.index ["user_id"], name: "index_api_keys_on_user_id"
-  end
-
-  create_table "chat_messages", force: :cascade do |t|
-    t.integer "chat_id", null: false
-    t.text "content"
-    t.datetime "created_at", null: false
-    t.integer "input_tokens"
-    t.string "model_id"
-    t.integer "output_tokens"
-    t.string "role"
-    t.integer "tool_call_id"
-    t.datetime "updated_at", null: false
-    t.index ["chat_id"], name: "index_chat_messages_on_chat_id"
-    t.index ["tool_call_id"], name: "index_chat_messages_on_tool_call_id"
-  end
-
-  create_table "chats", force: :cascade do |t|
-    t.integer "chatable_id", null: false
-    t.string "chatable_type", null: false
-    t.datetime "created_at", null: false
-    t.string "model_id"
-    t.datetime "updated_at", null: false
-    t.index ["chatable_type", "chatable_id"], name: "index_chats_on_chatable"
   end
 
   create_table "global_settings", force: :cascade do |t|
@@ -143,17 +120,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_01_000000) do
     t.index ["user_id"], name: "index_sessions_on_user_id"
   end
 
-  create_table "tool_calls", force: :cascade do |t|
-    t.json "arguments", default: {}
-    t.integer "chat_message_id", null: false
-    t.datetime "created_at", null: false
-    t.string "name", null: false
-    t.string "tool_call_id", null: false
-    t.datetime "updated_at", null: false
-    t.index ["chat_message_id"], name: "index_tool_calls_on_chat_message_id"
-    t.index ["tool_call_id"], name: "index_tool_calls_on_tool_call_id"
-  end
-
   create_table "user_meals", force: :cascade do |t|
     t.datetime "consumed_at", null: false
     t.datetime "created_at", null: false
@@ -187,6 +153,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_01_000000) do
     t.datetime "created_at", null: false
     t.string "email_address", null: false
     t.string "password_digest", null: false
+    t.string "role", default: "member", null: false
     t.datetime "updated_at", null: false
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
   end
@@ -194,13 +161,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_01_000000) do
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "api_keys", "users"
-  add_foreign_key "chat_messages", "chats"
   add_foreign_key "invites", "users"
   add_foreign_key "meals", "users"
   add_foreign_key "nutrition_analyses", "users"
   add_foreign_key "push_subscriptions", "users"
   add_foreign_key "sessions", "users"
-  add_foreign_key "tool_calls", "chat_messages"
   add_foreign_key "user_meals", "meals"
   add_foreign_key "user_meals", "users"
   add_foreign_key "user_profiles", "users"

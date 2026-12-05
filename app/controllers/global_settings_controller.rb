@@ -30,7 +30,7 @@ class GlobalSettingsController < ApplicationController
   end
 
   def check_if_user_is_owner
-    unless Current.user.email_address == User.first.email_address
+    unless Current.user.is_admin?
       redirect_to root_path, alert: "You are not allowed here"
     end
   end

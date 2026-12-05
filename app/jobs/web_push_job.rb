@@ -18,7 +18,7 @@ class WebPushJob < ApplicationJob
         p256dh: p256dh_key,
         auth: auth_key,
         vapid: {
-          subject: "mailto:#{User.first.email_address}",
+          subject: "mailto:#{User.admins.first&.email_address}",
           public_key: GlobalSetting.get("vapid_public_key"),
           private_key: GlobalSetting.get("vapid_private_key")
         }
