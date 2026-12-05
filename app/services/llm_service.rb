@@ -4,14 +4,15 @@ class LlmService
 
     unless LlmConfig.api_key_for(@model)
       provider = LlmConfig.provider_for(@model)
-      raise StandardError, "#{provider&.titleize || 'Provider'} API key is not set. Please set it in the global settings."
+      provider = LlmConfig.provider_label(provider) if provider
+      raise StandardError, "#{provider || 'Provider'} API key is not set. Please set it in the global settings."
     end
 
     RubyLLM.configure do |config|
       config.max_retries = 0
-      config.openai_api_key = LlmConfig.openai_api_key
-      config.anthropic_api_key = LlmConfig.anthropic_api_key
-      config.gemini_api_key = LlmConfig.gemini_api_key
+      LlmConfig.api_key_providers.each do |provider|
+        config.send("#{provider}_api_key=", LlmConfig.provider_api_key(provider))
+      end
     end
   end
 

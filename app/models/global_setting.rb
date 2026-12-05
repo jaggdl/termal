@@ -1,24 +1,15 @@
 class GlobalSetting < ApplicationRecord
   validates :name, uniqueness: true
 
-  SETTING_KEYS = %w[
-    openai_api_key
-    anthropic_api_key
-    gemini_api_key
+  BASE_KEYS = %w[
     meal_analysis_model
     vapid_public_key
     vapid_private_key
     vapid_contact_email
   ]
 
-  SETTING_KEYS.each do |key|
-    define_method key do
-      self.value
-    end
-
-    define_method "#{key}=" do |value|
-      self.value = value
-    end
+  def self.setting_keys
+    (BASE_KEYS + LlmConfig.api_key_providers.map { |provider| "#{provider}_api_key" }).uniq
   end
 
   def self.get(key)

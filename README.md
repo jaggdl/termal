@@ -14,10 +14,7 @@ A self-hosted macronutrient tracker that uses LLM vision models to estimate the 
 
 ## Supported LLM Providers
 
-Termal uses [ruby_llm](https://github.com/crmne/ruby_llm) to interact with vision-capable models. You can configure one or more of the following providers through the app's global settings:
-
-- **OpenAI** — `o4-mini`
-- **Google Gemini** — `gemini-2.5-pro`, `gemini-3.1-pro-preview`
+Termal uses [ruby_llm](https://github.com/crmne/ruby_llm) to interact with vision-capable models. The model list is pulled dynamically from RubyLLM's model registry, so which providers appear in the app's global settings depends on what RubyLLM currently supports. Configure one or more providers by adding their API keys through the global settings page:
 
 ## Tech Stack
 
@@ -76,10 +73,8 @@ docker compose up -d
 1. Start the container and visit your `BASE_URL`
 2. Create the first user account — the first registered user becomes the admin
 3. Fill out your **User Profile** with your weight, height, age, sex, activity level, and fitness goals to get personalized daily macro targets
-4. Go to **Global Settings** and add your LLM API key(s):
-   - OpenAI API key (for `o4-mini`)
-   - Google Gemini API key (for `gemini-2.5-pro` or `gemini-3.1-pro-preview`)
-5. Select your preferred meal analysis model in the settings
+4. Go to **Global Settings**, pick a **provider** with vision-capable models, and add its LLM API key
+5. Select your preferred meal analysis model (the app shows only that provider's vision models)
 6. Start logging meals!
 
 ## Development

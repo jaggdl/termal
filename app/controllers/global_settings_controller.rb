@@ -13,7 +13,8 @@ class GlobalSettingsController < ApplicationController
     end
 
     if !LlmConfig.current_meal_analysis_api_key_set?
-      provider = LlmConfig.provider_for(LlmConfig.meal_analysis_model)&.titleize
+      provider = LlmConfig.provider_for(LlmConfig.meal_analysis_model)
+      provider = LlmConfig.provider_label(provider) if provider
       redirect_to global_settings_path, alert: "#{provider} API key is required for the selected model."
       return
     end
@@ -26,7 +27,7 @@ class GlobalSettingsController < ApplicationController
   private
 
   def settings_params
-    params.fetch("global_settings", {}).permit(GlobalSetting::SETTING_KEYS)
+    params.fetch("global_settings", {}).permit(GlobalSetting.setting_keys)
   end
 
   def check_if_user_is_owner

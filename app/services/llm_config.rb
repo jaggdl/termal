@@ -1,47 +1,73 @@
 class LlmConfig
-  MODELS = {
-    "openai" => %w[o4-mini],
-    "gemini" => %w[gemini-2.5-pro gemini-3.1-pro-preview]
-  }.freeze
-
   DEFAULT_MODEL = "o4-mini"
 
+  PROVIDER_LABELS = {
+    "openai" => "OpenAI",
+    "anthropic" => "Anthropic",
+    "gemini" => "Gemini",
+    "cohere" => "Cohere",
+    "deepseek" => "DeepSeek",
+    "hetzner" => "Hetzner",
+    "mistral" => "Mistral",
+    "ollama_cloud" => "Ollama Cloud",
+    "openrouter" => "OpenRouter",
+    "perplexity" => "Perplexity",
+    "xai" => "xAI"
+  }.freeze
+
   class << self
-    def available_models
-      MODELS.values.flatten
+    def vision_models
+      @vision_models ||= RubyLLM.models.chat_models.to_a.select { |model| model.supports?(:vision) }
     end
 
-    def models_for_select
-      MODELS.flat_map do |provider, models|
-        models.map { |model| [ model, model ] }
+    def api_key_providers
+      vision_models.map(&:provider).uniq.select do |provider|
+        provider_class = RubyLLM::Provider.providers[provider.to_sym]
+        provider_class&.configuration_requirements == [ :"#{provider}_api_key" ]
       end
     end
 
+    def configurable_models
+      vision_models.select { |model| api_key_providers.include?(model.provider) }
+    end
+
+    def available_models
+      configurable_models.map(&:id)
+    end
+
+    def models_for_select
+      configurable_models.group_by(&:provider).sort_by(&:first).map do |provider, models|
+        [ provider_label(provider),
+          models.map { |model| [ model.id, model.id, { data: { provider: provider } } ] },
+          { data: { provider: provider } } ]
+      end
+    end
+
+    def providers_for_select
+      api_key_providers.map { |provider| [ provider_label(provider), provider ] }
+    end
+
     def provider_for(model)
-      MODELS.find { |_provider, models| models.include?(model) }&.first
+      configurable_models.find { |m| m.id == model }&.provider
+    end
+
+    def provider_label(provider)
+      PROVIDER_LABELS.fetch(provider.to_s, provider.to_s.titleize)
     end
 
     def meal_analysis_model
       GlobalSetting.get(:meal_analysis_model).presence || DEFAULT_MODEL
     end
 
-    def openai_api_key
-      GlobalSetting.get(:openai_api_key)
-    end
-
-    def anthropic_api_key
-      GlobalSetting.get(:anthropic_api_key)
-    end
-
-    def gemini_api_key
-      GlobalSetting.get(:gemini_api_key)
+    def provider_api_key(provider)
+      GlobalSetting.get("#{provider}_api_key")
     end
 
     def api_key_for(model)
       provider = provider_for(model)
       return nil unless provider
 
-      send("#{provider}_api_key")
+      provider_api_key(provider)
     end
 
     def api_key_set_for?(model)
