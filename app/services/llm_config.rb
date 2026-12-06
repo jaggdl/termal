@@ -7,6 +7,7 @@ class LlmConfig
     google/gemini-3.8-flash
     deepseek/deepseek-v4.1-flash-1017
     openai/gpt-5.4-mini
+    openai/gpt-6-luna
   ].freeze
 
   PROVIDER_LABELS = {

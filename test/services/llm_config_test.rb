@@ -4,6 +4,7 @@ require "minitest/mock"
 class LlmConfigTest < ActiveSupport::TestCase
   test "recommended? matches the curated list" do
     assert LlmConfig.recommended?("google/gemini-3.8-flash")
+    assert LlmConfig.recommended?("openai/gpt-6-luna")
     refute LlmConfig.recommended?("o4-mini")
     refute LlmConfig.recommended?("openai/gpt-4o")
   end
