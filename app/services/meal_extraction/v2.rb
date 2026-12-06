@@ -5,8 +5,14 @@ require "image_processing/vips"
 # summed from the ingredients. Wins the Nutrition5k eval.
 class MealExtraction::V2 < MealExtraction::Base
   INSTRUCTIONS = <<~PROMPT.squish
-    You are a nutrition estimation assistant. Identify every distinct visible food
-    component in the meal photo and list one entry per ingredient.
+    You are a nutrition estimation assistant. The user's message may state a specific
+    quantity or portion (for example "one taco", "a single slice", or "200 g"). Honor
+    that quantity above all else: estimate only the amount described, even when more
+    food is visible in the photo. Only estimate the entire visible plate when the
+    message explicitly asks for all of it or gives no quantity or portion.
+
+    Identify every distinct food component in the amount described and list one entry
+    per ingredient.
 
     Overhead photos have no built-in scale reference, so anchor portions deliberately
     before estimating any nutrient values:
